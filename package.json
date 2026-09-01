@@ -1,0 +1,19 @@
+{
+  "name": "blog-admin-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.4",
+    "dotenv": "^17.4.2",
+    "mammoth": "^1.12.2",
+    "node-html-parser": "^9.0.2",
+    "node-telegram-bot-api": "^0.66.0"
+  }
+}
