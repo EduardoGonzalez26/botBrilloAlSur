@@ -263,9 +263,10 @@ bot.on("callback_query", async (q) => {
 });
 
 bot.on("text", (msg) => {
-  const text = msg.text || "";
-  if (text === "/start" || text === "/nuevo") return startNew(msg.chat.id);
-  if (text === "/help") {
+  const text = (msg.text || "").trim();
+  const command = text.replace(/^(\/[a-z0-9_]+)@[a-z0-9_]+$/i, "$1");
+  if (command === "/start" || command === "/nuevo") return startNew(msg.chat.id);
+  if (command === "/help") {
     return bot.sendMessage(
       msg.chat.id,
       "Comandos disponibles:\n" +
@@ -274,7 +275,7 @@ bot.on("text", (msg) => {
         "/help — ver esta ayuda",
     );
   }
-  if (text === "/cancel") {
+  if (command === "/cancel") {
     sessions.delete(msg.chat.id);
     return bot.sendMessage(msg.chat.id, "Cancelado. Usa /nuevo para empezar.");
   }
