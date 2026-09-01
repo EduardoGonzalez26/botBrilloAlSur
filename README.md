@@ -8,7 +8,7 @@ Bot de Telegram que publica artículos en el sitio "Brillo al Sur" (brilloalsur)
 
 ## Requisitos
 
-- Node.js >= 20
+- Node.js >= 22
 
 ## Instalación y arranque local
 
