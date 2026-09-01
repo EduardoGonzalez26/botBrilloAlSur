@@ -142,8 +142,7 @@ async function publish(chatId, s, category) {
   }
   const content = parts.join("");
 
-  const firstText = (body[0]?.textContent || "").trim();
-  const excerpt = firstText.slice(0, 200);
+  const excerpt = "";
   const allText = body.map((b) => b.textContent || "").join(" ");
   const words = allText.split(/\s+/).filter(Boolean).length;
   const readTime = `${Math.max(1, Math.round(words / 200))} min`;
