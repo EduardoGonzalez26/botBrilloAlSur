@@ -265,6 +265,15 @@ bot.on("callback_query", async (q) => {
 bot.on("text", (msg) => {
   const text = msg.text || "";
   if (text === "/start" || text === "/nuevo") return startNew(msg.chat.id);
+  if (text === "/help") {
+    return bot.sendMessage(
+      msg.chat.id,
+      "Comandos disponibles:\n" +
+        "/nuevo — publicar un artículo en Brillo al Sur\n" +
+        "/cancel — cancelar la sesión en curso\n" +
+        "/help — ver esta ayuda",
+    );
+  }
   if (text === "/cancel") {
     sessions.delete(msg.chat.id);
     return bot.sendMessage(msg.chat.id, "Cancelado. Usa /nuevo para empezar.");
