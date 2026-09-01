@@ -169,7 +169,7 @@ async function publish(chatId, s, category) {
 
   await bot.sendMessage(
     chatId,
-    `Publicado.\n\nTítulo: ${title}\nCategoría: ${category}\nLectura: ${readTime}\nSlug: /${data.slug}`,
+    `Publicado.\n\nTítulo: ${title}\nCategoría: ${category}\nLectura: ${readTime}\nEnlace: https://brilloalsur.com/noticias/${data.slug}`,
   );
 }
 
