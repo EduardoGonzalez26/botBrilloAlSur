@@ -1,45 +1,34 @@
-// Construcción del contenido HTML final a partir del cuerpo y las URLs de las
-// imágenes inline, sustituyendo los marcadores [[imagen]] en orden.
+// Construcción del contenido HTML final a partir del cuerpo y las posiciones
+// de las imágenes inline (inserción por párrafo, sin marcadores).
 import { excerpt, readTimeMinutes } from "../utils/text.js";
 
-const IMAGE_MARKER_RE = /\[\[imagen\]\]/gi;
-
-// body: array de nodos node-html-parser (bloques de primer nivel).
-// imageUrls: URLs públicas de las imágenes inline, en orden de aparición.
+// body: array de nodos node-html-parser (bloques del cuerpo, longitud M).
+// placements: array de { after, url }; `after` es el número de párrafo del
+// cuerpo (1..M) después del cual va la imagen.
 // Devuelve { content, excerpt, readTime }.
-export function buildContent(body, imageUrls) {
-  const parts = [];
-  let idx = 0;
-
-  for (const block of body) {
-    const markerCount = ((block.textContent || "").match(IMAGE_MARKER_RE) || []).length;
-
-    if (markerCount === 0) {
-      parts.push(block.outerHTML);
-      continue;
+export function buildContent(body, placements) {
+  // Cada slot[i] guarda las URLs de las imágenes que van después de body[i].
+  const slots = Array.from({ length: body.length }, () => []);
+  for (const { after, url } of placements || []) {
+    if (after >= 1 && after <= body.length) {
+      slots[after - 1].push(url);
     }
-
-    // Si el marcador ocupa el párrafo completo, sustituye el bloque entero.
-    if (markerCount === 1 && (block.textContent || "").trim().toLowerCase() === "[[imagen]]") {
-      const url = imageUrls[idx++] || "";
-      parts.push(url ? `<img src="${url}" alt="">` : "");
-      continue;
-    }
-
-    // Si está mezclado con texto, reemplaza solo el token dentro del HTML.
-    let html = block.outerHTML;
-    html = html.replace(IMAGE_MARKER_RE, () => {
-      const url = imageUrls[idx++] || "";
-      return `<img src="${url}" alt="">`;
-    });
-    parts.push(html);
   }
 
-  // Texto plano sin título, sin HTML y sin marcadores, para excerpt/read_time.
-  const plain = body
-    .map((b) => (b.textContent || "").replace(IMAGE_MARKER_RE, ""))
-    .join(" ");
-  const clean = plain.replace(/\s+/g, " ").trim();
+  const parts = [];
+  for (let i = 0; i < body.length; i += 1) {
+    parts.push(body[i].outerHTML);
+    for (const url of slots[i]) {
+      parts.push(url ? `<img src="${url}" alt="">` : "");
+    }
+  }
+
+  // Texto plano del cuerpo (sin título ni HTML) para excerpt/read_time.
+  const clean = body
+    .map((b) => b.textContent || "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   return {
     content: parts.join(""),

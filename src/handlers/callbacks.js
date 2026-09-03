@@ -1,7 +1,7 @@
-// Handler de callback queries (selección de categoría).
+// Handler de callback queries (¿otra imagen? y selección de categoría).
 import { States } from "../flow.js";
 import { isAuthorized } from "../auth.js";
-import { publish } from "./actions.js";
+import { publish, handleMoreAnswer } from "./actions.js";
 
 export function registerCallbackHandlers(bot, { sessions }) {
   bot.on("callback_query", async (q) => {
@@ -9,7 +9,23 @@ export function registerCallbackHandlers(bot, { sessions }) {
 
     const chatId = q.message.chat.id;
     const s = sessions.get(chatId);
-    if (!s || s.state !== States.AWAITING_CATEGORY) {
+    if (!s) {
+      await bot.answerCallbackQuery(q.id, { text: "No hay nada pendiente." });
+      return;
+    }
+
+    if (s.state === States.AWAITING_MORE) {
+      const m = /^more:(yes|no)$/.exec(q.data || "");
+      if (!m) {
+        await bot.answerCallbackQuery(q.id, { text: "No hay nada pendiente." });
+        return;
+      }
+      await bot.answerCallbackQuery(q.id);
+      handleMoreAnswer(bot, sessions, chatId, s, m[1]);
+      return;
+    }
+
+    if (s.state !== States.AWAITING_CATEGORY) {
       await bot.answerCallbackQuery(q.id, { text: "No hay nada pendiente." });
       return;
     }

@@ -5,7 +5,9 @@ export const States = Object.freeze({
   IDLE: "idle",
   AWAITING_COVER: "awaiting_cover",
   AWAITING_DOC: "awaiting_doc",
-  AWAITING_IMAGES: "awaiting_images",
+  AWAITING_PARAGRAPH: "awaiting_paragraph",
+  AWAITING_IMAGE: "awaiting_image",
+  AWAITING_MORE: "awaiting_more",
   AWAITING_CATEGORY: "awaiting_category",
 });
 

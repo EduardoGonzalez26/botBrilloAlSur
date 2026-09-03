@@ -1,6 +1,6 @@
 // Handlers de comandos de texto: /start, /nuevo, /help, /cancel, /id.
 import { States } from "../flow.js";
-import { startNew } from "./actions.js";
+import { startNew, handleParagraphNumber, handleMoreAnswer } from "./actions.js";
 
 // Normaliza "/comando@NombreDelBot" a "/comando".
 export function normalizeCommand(text) {
@@ -44,6 +44,21 @@ export function registerCommandHandlers(bot, { sessions, guard }) {
       const s = sessions.get(msg.chat.id);
       if (!s || s.state === States.IDLE) {
         return bot.sendMessage(msg.chat.id, "Usa /nuevo para empezar.");
+      }
+
+      if (s.state === States.AWAITING_PARAGRAPH) {
+        return handleParagraphNumber(bot, sessions, msg.chat.id, s, text);
+      }
+
+      if (s.state === States.AWAITING_MORE) {
+        const answer = text.toLowerCase();
+        if (answer === "si" || answer === "sí") {
+          return handleMoreAnswer(bot, sessions, msg.chat.id, s, "yes");
+        }
+        if (answer === "no") {
+          return handleMoreAnswer(bot, sessions, msg.chat.id, s, "no");
+        }
+        return bot.sendMessage(msg.chat.id, "Responde con los botones Sí o No.");
       }
 
       bot.sendMessage(msg.chat.id, "No esperaba texto. Sigue las instrucciones o usa /cancel.");

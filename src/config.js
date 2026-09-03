@@ -36,7 +36,6 @@ export const CATEGORIES = [
 ];
 
 export const SESSION_TTL_MS = 10 * 60 * 1000; // 10 minutos de inactividad
-export const IMAGE_MARKER = "[[imagen]]";
 
 export const AUTHOR = "Redacción";
 export const STATUS = "published";

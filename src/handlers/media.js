@@ -2,7 +2,7 @@
 // álbumes (media groups) mediante debounce por media_group_id.
 import { States } from "../flow.js";
 import { convertDocx } from "../services/docx.js";
-import { askCategory, downloadBuffer } from "./actions.js";
+import { downloadBuffer, handleImage, askParagraph } from "./actions.js";
 
 const ALBUM_DEBOUNCE_MS = 700;
 
@@ -110,28 +110,25 @@ function deliverImages(bot, sessions, chatId, images) {
     return;
   }
 
-  if (s.state === States.AWAITING_IMAGES) {
-    let consumed = 0;
-    for (const image of images) {
-      if (s.images.length >= s.imageCount) break;
-      s.images.push(image);
-      consumed += 1;
-      bot.sendMessage(chatId, `Imagen ${s.images.length} de ${s.imageCount} recibida…`);
+  if (s.state === States.AWAITING_IMAGE) {
+    if (images.length > 1) {
+      bot.sendMessage(chatId, "Recibí varias imágenes; usé la primera.");
     }
-    if (images.length > consumed) {
-      bot.sendMessage(
-        chatId,
-        `Recibí ${images.length} imágenes, pero el documento pide ${s.imageCount}. Usé las primeras ${consumed}.`,
-      );
-    }
-    if (s.images.length >= s.imageCount) {
-      askCategory(bot, sessions, chatId);
-    }
+    handleImage(bot, sessions, chatId, s, images[0]);
     return;
   }
 
   if (s.state === States.AWAITING_DOC) {
     bot.sendMessage(chatId, "Todavía espero el documento de Word (.docx), no otra imagen.");
+    return;
+  }
+
+  if (s.state === States.AWAITING_PARAGRAPH) {
+    const N = (s.doc?.body || []).length;
+    bot.sendMessage(
+      chatId,
+      `Todavía espero un número de párrafo, no una imagen. Responde con un número del 1 al ${N}.`,
+    );
     return;
   }
 
@@ -150,23 +147,12 @@ async function handleDocx(bot, sessions, chatId, doc) {
 
   try {
     const buf = await downloadBuffer(bot, doc.file_id);
-    const { title, blocks, imageCount } = await convertDocx(buf);
+    const { title, body } = await convertDocx(buf);
 
-    s.doc = { title, blocks };
-    s.imageCount = imageCount;
-    s.images = [];
+    s.doc = { title, body };
+    s.placements = [];
 
-    if (imageCount === 0) {
-      askCategory(bot, sessions, chatId);
-      return;
-    }
-
-    s.state = States.AWAITING_IMAGES;
-    bot.sendMessage(
-      chatId,
-      `Documento recibido.\nTítulo: ${title}\n\nEncontré ${imageCount} marcador(es) [[imagen]] en el cuerpo. ` +
-        `Envíame ${imageCount} imagen(es) en el orden en que deben aparecer.`,
-    );
+    askParagraph(bot, sessions, chatId);
   } catch (e) {
     bot.sendMessage(chatId, `No pude leer el documento: ${e.message}`);
   }

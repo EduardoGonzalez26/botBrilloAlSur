@@ -8,11 +8,19 @@ Bot de Telegram que publica artículos en el sitio "Brillo al Sur" (brilloalsur)
 
 1. **Imagen de portada** — se guarda en `cover_image`.
 2. **Documento Word `.docx`** — la primera línea es el título; el resto es el cuerpo.
-3. **Imágenes inline** — el bot cuenta los marcadores `[[imagen]]` (no distingue mayúsculas) que escribas en el *cuerpo* del documento y te pide exactamente esa cantidad de imágenes, en orden, mostrando el progreso (`Imagen 1 de N recibida…`). Si no hay marcadores, salta directo a la categoría. Puedes enviarlas una a una o todas juntas como álbum.
-4. **Categoría** — teclado inline.
-5. **Publica** en la tabla `posts` con `status: "published"`.
+3. **Selección de párrafo** — el bot muestra la lista numerada de los párrafos del *cuerpo* y pregunta **"¿después de qué párrafo agrego la imagen?"**. Respondes con un número.
+4. **Imagen inline** — envías la imagen que va después del párrafo indicado.
+5. **¿Otra imagen?** — botones **Sí / No**. Si respondes **Sí**, vuelve al paso 3; si respondes **No**, continúa.
+6. **Categoría** — teclado inline.
+7. **Publica** en la tabla `posts` con `status: "published"`.
 
-Cada marcador `[[imagen]]` se sustituye por `<img>` en el HTML final: si ocupa un párrafo completo, se sustituye el bloque entero; si está mezclado con texto, se reemplaza solo el token. El `excerpt` se autogenera (primeros ~150 caracteres del cuerpo, sin título, sin HTML y sin marcadores, con `…` si se trunca) y `images` guarda las URLs públicas de las imágenes inline, en orden.
+### Numeración de párrafos
+
+- El **título no se cuenta**: el cuerpo se numera **desde 1**.
+- La imagen se inserta **después** del párrafo del cuerpo que indiques (si eliges el último párrafo, la imagen va al final del contenido).
+- El bot valida contra el número real de párrafos del cuerpo (`N`), mostrando la misma lista numerada para que el número que escribes coincida con lo que ves.
+
+El `excerpt` se autogenera (primeros ~150 caracteres del cuerpo, sin título, sin HTML, con `…` si se trunca) y `images` guarda las URLs públicas de las imágenes inline, en el orden en que las fuiste agregando.
 
 ## Requisitos
 
@@ -48,13 +56,13 @@ El bot publica en la tabla `posts` con `status: "published"`.
 
 `index.mjs` es solo el bootstrap. La lógica está modularizada en `src/`:
 
-- `src/config.js` — carga/valida env y constantes (SITE, BUCKET, CATEGORIES, TTL, marcador, whitelist).
+- `src/config.js` — carga/valida env y constantes (SITE, BUCKET, CATEGORIES, TTL, whitelist).
 - `src/auth.js` — `isAuthorized(msg)`.
 - `src/supabase.js` — cliente Supabase, `uploadToStorage`, `insertPost`.
 - `src/flow.js` — `SessionStore` (Map + TTL + limpieza) y estados.
 - `src/bot.js` — `createBot` + registro de handlers + middleware de auth.
 - `src/handlers/` — `commands`, `media` (fotos, documentos, álbumes), `callbacks` y `actions` (flujo compartido).
-- `src/services/` — `docx` (conversión) y `post` (construcción de HTML/excerpt/readTime).
+- `src/services/` — `docx` (conversión a `{ title, body }`) y `post` (construcción de HTML por párrafo + excerpt/readTime).
 - `src/utils/` — `mime` y `text` (slugify, excerpt, readTime).
 
 ## Seguridad
