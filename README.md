@@ -42,13 +42,18 @@ Configura las variables de entorno en un archivo `.env` (ver `.env.example`):
 
 Para obtener el ID de un grupo: añade el bot al grupo y escribe `/id`; el propio bot te responde con el ID y el tipo de chat. Como alternativa, puedes usar un bot externo como @userinfobot o @RawDataBot. Los supergrupos suelen tener ID negativo (ej. `-1001234567890`).
 
-## Despliegue en Railway
+## Despliegue en Dokploy
 
-1. Conecta el repositorio en Railway.
-2. Define el servicio como **Worker** (no expone puerto HTTP).
-3. Start command: `npm start`.
-4. Agrega las variables de entorno `BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `ALLOWED_CHAT_IDS`.
-5. Asegúrate de no configurar healthcheck de puerto (no es un servidor web).
+El bot es un **worker** con long polling: no expone puerto HTTP ni necesita dominio.
+
+1. Crea un proyecto y una **Application** en Dokploy y conecta este repositorio (GitHub/Git).
+2. En **Build Type** elige **Dockerfile** (ruta por defecto: `Dockerfile`).
+3. No configures dominio, puerto público ni healthcheck HTTP.
+4. En **Environment Variables** agrega `BOT_TOKEN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `ALLOWED_CHAT_IDS`.
+5. Despliega y revisa los logs: debe aparecer `Bot listo. Sitio: brilloalsur...`.
+6. Verifica en Telegram con `/id` o `/start` desde un chat autorizado.
+
+El `Dockerfile` usa Node 22 Alpine, instala solo dependencias de producción y ejecuta el proceso como usuario `node`. `.dockerignore` excluye `.env` para que los secretos solo se inyecten desde Dokploy.
 
 El bot publica en la tabla `posts` con `status: "published"`.
 

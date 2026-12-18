@@ -1,0 +1,12 @@
+.env
+.env.*
+node_modules
+npm-cache
+.git
+.gitignore
+graphify-out
+.opencode
+*.log
+Dockerfile
+.dockerignore
+README.md
